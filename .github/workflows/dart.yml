@@ -1,3 +1,4 @@
+
 name: Build VOLTEX APK
 
 on:
@@ -5,6 +6,9 @@ on:
   push:
     branches:
       - main
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -25,8 +29,18 @@ jobs:
         with:
           channel: stable
 
-      - name: ساخت پروژه اندروید
-        run: flutter create . --platforms=android
+      - name: ساخت پروژه واقعی اندروید
+        run: |
+          rm -rf android
+          flutter create . --platforms=android
+
+      - name: ذخیره پوشه اندروید در گیت‌هاب
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android
+          git diff --cached --quiet || git commit -m "Add Android platform files"
+          git push
 
       - name: دریافت کتابخانه‌ها
         run: flutter pub get
